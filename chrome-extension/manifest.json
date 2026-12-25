@@ -3,7 +3,10 @@
   "name": "Untitled Downloader",
   "version": "0.1.0",
   "description": "Find and download audio tracks from an Untitled.stream project you can access.",
-  "permissions": ["activeTab", "downloads"],
+  "permissions": [
+    "activeTab",
+    "downloads"
+  ],
   "host_permissions": [
     "https://untitled.stream/*",
     "https://*.supabase.co/*"
@@ -14,9 +17,16 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://untitled.stream/library/project/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://untitled.stream/library/project/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
