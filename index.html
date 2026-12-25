@@ -1,34 +1,29 @@
 <!doctype html>
-<html lang="da">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111318">
-  <meta name="description" content="Hent dine egne Untitled.stream-projekter som lydfiler eller ZIP.">
-  <title>Untitled Downloader</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-  <script defer src="/app.js"></script>
-</head>
-<body>
-  <main class="shell">
-    <header class="top"><div class="brand"><span class="mark">U</span><span>UNTITLED <b>DOWNLOADER</b></span></div><span class="device">iPhone · PC</span></header>
-    <section class="hero">
-      <p class="eyebrow">DIT LYDARKIV</p>
-      <h1>Gem dine projekter.<br><span>På din måde.</span></h1>
-      <p class="intro">Indsæt et link til et Untitled.stream-projekt, og hent dine egne lydfiler enkeltvis eller samlet som ZIP.</p>
-    </section>
-    <section class="panel">
-      <label for="project-url">LINK TIL PROJEKT</label>
-      <div class="input-row"><input id="project-url" type="url" inputmode="url" placeholder="https://untitled.stream/library/project/…" autocomplete="url"><button id="load-btn">Åbn projekt <span>↗</span></button></div>
-      <p class="hint">Virker med offentligt tilgængelige projektlinks, som du har ret til at hente.</p>
-      <div id="status" class="status" role="status" aria-live="polite"></div>
-    </section>
-    <section id="project" class="project hidden">
-      <div class="project-head"><div><p class="eyebrow">PROJEKT</p><h2 id="project-title">—</h2><p id="project-artist" class="muted"></p></div><button id="zip-btn" class="secondary">Hent ZIP ↓</button></div>
-      <div id="tracks" class="tracks"></div>
-    </section>
-    <footer><span>Untitled Downloader</span><span>Gemmer direkte på din enhed</span></footer>
-  </main>
-</body>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>[untitled-dl]</title>
+    <meta name="description" content="Download projects from untitled.stream.">
+    <meta name="theme-color" content="#191919">
+
+    <meta property="og:site_name" content="untitled-dl">
+    <meta property="og:title" content="[untitled-dl]">
+    <meta property="og:description" content="Download projects from untitled.stream.">
+    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="[untitled-dl]">
+    <meta name="twitter:description" content="Download projects from untitled.stream.">
+
+    <script>
+      const stored = localStorage.getItem('theme');
+      const preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = stored || preferred;
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
