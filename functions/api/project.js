@@ -20,7 +20,8 @@ export async function onRequestGet(context) {
           : `Untitled.stream svarede med HTTP ${res.status}.`,
       }, res.status);
     }
-    return new Response(JSON.stringify(data.project), {
+    // Keep the { project: ... } wrapper expected by parseProject().
+    return new Response(JSON.stringify(data), {
       status: res.status,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
