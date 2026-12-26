@@ -53,3 +53,4 @@ copy.addEventListener("click", async () => {
 });
 refresh.addEventListener("click", scan);
 scan();
+document.getElementById("localZip").addEventListener("click",()=>chrome.tabs.create({url:chrome.runtime.getURL("zip.html")}));
