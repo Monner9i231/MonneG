@@ -1,57 +1,77 @@
 (() => {
-  if (window.__untitledDownloaderInstalled) return;
-  window.__untitledDownloaderInstalled = true;
-
+  if (globalThis.__monnegMetadata03) return;
+  globalThis.__monnegMetadata03 = true;
   const ROUTE = "routes/library.project.$projectSlug";
+  const clean = v => typeof v === "string" ? v.trim() : "";
 
-  function embeddedProject() {
-    // Untitled currently embeds the Remix loader data in its HTML scripts.
-    for (const script of document.scripts) {
-      const text = script.textContent || "";
-      const marker = "window.__remixContext = ";
-      const start = text.indexOf(marker);
-      if (start < 0) continue;
-      const jsonStart = start + marker.length;
-      const tail = text.slice(jsonStart);
-      const match = tail.match(/^(\{.*\}),"errors":null\}\s*;?$/s);
-      if (!match) continue;
-      try {
-        const data = JSON.parse(match[1] + "}");
-        const project = data?.state?.loaderData?.[ROUTE]?.project;
-        if (project?.tracks) return project;
-      } catch {}
+  // Read only a complete JSON object, without executing embedded scripts.
+  function readObject(text, offset) {
+    let i = offset;
+    while (/\s/.test(text[i] || "") && i < text.length) i++;
+    if (text[i] !== "{") return null;
+    const start = i;
+    let depth = 0, quoted = false, escaped = false;
+    for (; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (c === "\\") escaped = true;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) {
+        try { return JSON.parse(text.slice(start, i + 1)); } catch { return null; }
+      }
+    }
+    return null;
+  }
+
+  function projectEntry(data) {
+    const loader = data?.state?.loaderData || data?.loaderData;
+    const candidates = [data, loader?.[ROUTE], ...Object.values(loader || {})];
+    for (const entry of candidates) {
+      if (!entry?.project) continue;
+      const tracks = Array.isArray(entry.tracks) ? entry.tracks : entry.project.tracks;
+      if (Array.isArray(tracks)) return { project: entry.project, tracks };
     }
     return null;
   }
 
   function scan() {
-    const project = embeddedProject();
-    if (project?.tracks?.length) {
-      return project.tracks.map((track,index)=>({
-        title: track.title || `Track ${index+1}`,
-        audioPath: track.audio_fallback_url || "",
-        trackId: track.id || String(index)
-      })).filter(track=>track.audioPath);
+    const diagnostics = { scripts: document.scripts.length, contextMarkers: 0,
+      parsedObjects: 0, projectFound: false, officialDownloadLinks: document.querySelectorAll("a[download]").length };
+    for (const script of document.scripts) {
+      const text = script.textContent || "";
+      const marker = /(?:window\.)?__remixContext\s*=\s*/.exec(text);
+      let data;
+      if (marker) {
+        diagnostics.contextMarkers++;
+        data = readObject(text, marker.index + marker[0].length);
+      } else if (script.type === "application/json") {
+        try { data = JSON.parse(text); } catch { continue; }
+      }
+      if (!data) continue;
+      diagnostics.parsedObjects++;
+      const entry = projectEntry(data);
+      if (!entry) continue;
+      diagnostics.projectFound = true;
+      return {
+        source: "embedded-project",
+        projectName: clean(entry.project.title) || clean(entry.project.name),
+        tracks: entry.tracks.map((t, i) => ({
+          title: clean(t?.title) || clean(t?.name) || "Track " + (i + 1),
+          originalFileName: clean(t?.original_filename) || clean(t?.original_file_name) || clean(t?.file_name) || clean(t?.filename)
+        })),
+        diagnostics
+      };
     }
-    // Fallback: show resources that the browser has already loaded.
-    const found = new Map();
-    for (const entry of performance.getEntriesByType("resource")) {
-      try {
-        const u=new URL(entry.name);
-        if (u.protocol==="https:" && (u.hostname==="untitled.stream" || u.hostname.endsWith(".supabase.co")) &&
-            /audio|track|stream|download|media|private-transcoded-audio/i.test(u.pathname) && !found.has(u.href)) {
-          found.set(u.href,{title:`Indlæst lydfil ${found.size+1}`,audioPath:u.href});
-        }
-      } catch {}
-    }
-    return [...found.values()];
+    return { source: "unavailable", tracks: [], diagnostics };
   }
 
-  chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
-    if (message?.type === "UNTITLED_SCAN") {
-      const tracks=scan();
-      sendResponse({tracks,source:tracks.length && tracks[0].trackId ? "project" : "loaded-resources"});
-      return true;
-    }
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (message?.type !== "UNTITLED_SCAN") return;
+    if (sender.id !== chrome.runtime.id) return;
+    try { reply(scan()); }
+    catch { reply({ source: "error", tracks: [], diagnostics: { scanError: true } }); }
   });
 })();
