@@ -9,7 +9,8 @@
   ],
   "host_permissions": [
     "https://untitled.stream/*",
-    "https://*.supabase.co/*"
+    "https://*.supabase.co/*",
+    "https://sb.untitled.stream/*"
   ],
   "action": {
     "default_title": "Untitled Downloader",
