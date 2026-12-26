@@ -70,8 +70,8 @@ document.getElementById("localZip").addEventListener("click", async () => {
       const at=source.pathname.indexOf(marker);
       if (at<0) throw new Error("Mangler lydsti for "+t.title);
       const object=decodeURIComponent(source.pathname.slice(at+marker.length));
-      const endpoint="https://untitled.stream/api/storage/buckets/private-transcoded-audio/objects/"+encodeURIComponent(object)+"/signedUrl";
-      const signedRes=await fetch(endpoint,{method:"POST",credentials:"include",headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify({durationInSeconds:10800})});
+      const endpoint="https://untitled.stream/api/storage/buckets/private-transcoded-audio/objects/"+encodeURIComponent(object)+"/signedUrl?durationInSeconds=10800&cacheBufferInSeconds=600";
+      const signedRes=await fetch(endpoint,{credentials:"include",headers:{"accept":"application/json"}});
       if(!signedRes.ok) throw new Error("Kunne ikke oprette link til "+t.title+" (HTTP "+signedRes.status+")");
       const signed=await signedRes.json();
       const audioRes=await fetch(signed.url,{credentials:"include"});
