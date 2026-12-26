@@ -51,6 +51,7 @@
       sendResponse({tracks,diagnostics:{
         mediaElements:document.querySelectorAll("audio, audio source, video, video source").length,
         resourceCount:performance.getEntriesByType("resource").length,
+        resourceHosts:[...new Set(performance.getEntriesByType("resource").map(e=>{try{return new URL(e.name).hostname}catch{return ""}}).filter(Boolean))].slice(0,12),
         candidateCount:tracks.length
       }});
       return true;
