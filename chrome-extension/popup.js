@@ -17,7 +17,9 @@ chrome.tabs.query({active:true,currentWindow:true}, ([tab]) => {
     }
     const tracks = response.tracks || [];
     if (!tracks.length) {
-      status("Forbindelsen virker, men ingen direkte lydlinks blev fundet. Prøv at afspille et track og åbn udvidelsen igen.");
+      const d = response.diagnostics || {};
+      const hosts = (d.resourceHosts || []).join(", ") || "ingen";
+      status("Forbindelsen virker, men ingen lydlinks blev genkendt. Media-elementer: " + (d.mediaElements ?? "?") + ". Netværksressourcer: " + (d.resourceCount ?? "?") + ". Fundne domæner: " + hosts + ". Send et billede af denne besked.");
       return;
     }
     status(`Forbindelsen virker. Fandt ${tracks.length} mulig(e) lydfil(er).`);
