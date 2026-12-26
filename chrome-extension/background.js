@@ -17,13 +17,8 @@ chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
     if (/private-transcoded-audio\//i.test(source.pathname)) {
       const encodedObject = source.pathname.split("private-transcoded-audio/").slice(1).join("private-transcoded-audio/");
       const endpoint = "https://untitled.stream/api/storage/buckets/private-transcoded-audio/objects/" +
-        encodeURIComponent(decodeURIComponent(encodedObject)) + "/signedUrl";
-      const signedResponse = await fetch(endpoint,{
-        method:"POST",
-        credentials:"include",
-        headers:{"content-type":"application/json","accept":"application/json"},
-        body:JSON.stringify({durationInSeconds:10800})
-      });
+        encodeURIComponent(decodeURIComponent(encodedObject)) + "/signedUrl?durationInSeconds=10800&cacheBufferInSeconds=600";
+      const signedResponse = await fetch(endpoint,{credentials:"include",headers:{"accept":"application/json"}});
       if (!signedResponse.ok) throw new Error("Untitled kunne ikke oprette downloadlink (HTTP " + signedResponse.status + ").");
       const data=await signedResponse.json();
       const signed=typeof data?.url==="string" ? new URL(data.url) : null;
