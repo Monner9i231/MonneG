@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Untitled Downloader",
-  "version": "0.3.0",
-  "description": "Vis og kopiér tracktitler fra det åbne projekt.",
+  "version": "0.3.1",
+  "description": "Vis og kopiér tracktitler, og pak lokale lydfiler i ZIP.",
   "permissions": [
     "activeTab"
   ],
