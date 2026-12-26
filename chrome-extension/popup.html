@@ -14,12 +14,12 @@
   </style>
 </head>
 <body>
-  <header><h1>Untitled Downloader</h1><p>Chrome · Windows 11</p></header>
+  <header><h1>Untitled Downloader</h1><p id="version"></p></header>
   <main>
     <div id="status" class="status">Undersøger den åbne Untitled-side…</div>
-    <div id="tracks"></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><button id="refresh">Scan igen</button><button id="copy" disabled>Kopiér titler</button></div><div class="small" id="diagnostics"></div><div id="tracks" style="max-height:350px;overflow:auto"></div>
   </main>
-  <footer>Brug kun downloads til lyd, du ejer eller har tilladelse til at gemme.</footer>
+  <footer>Brug Untitleds egen download- eller eksportfunktion til lyd, du har tilladelse til at gemme.</footer>
   <script src="popup.js"></script>
 </body>
 </html>
