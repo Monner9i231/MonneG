@@ -1,28 +1,26 @@
 const statusEl = document.getElementById("status");
 const tracksEl = document.getElementById("tracks");
-
 function status(message){ statusEl.textContent = message; }
-
 function safeName(value){
   return (value || "untitled-track").replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g," ").trim().slice(0,120) || "untitled-track";
 }
-
 chrome.tabs.query({active:true,currentWindow:true}, ([tab]) => {
   if (!tab?.id || !tab.url?.startsWith("https://untitled.stream/library/project/")) {
-    status("Åbn et projekt på untitled.stream, og klik derefter på udvidelsen.");
+    status("Den aktive fane er ikke et Untitled-projekt. Åbn projektet direkte på untitled.stream.");
     return;
   }
   chrome.tabs.sendMessage(tab.id,{type:"UNTITLED_SCAN"}, response => {
-    if (chrome.runtime.lastError || !response) {
-      status("Siden kunne ikke undersøges. Genindlæs Untitled-projektet, og prøv igen.");
+    const error = chrome.runtime.lastError;
+    if (error || !response) {
+      status("Chrome kunne ikke kontakte udvidelsens kode på siden. Genindlæs udvidelsen på chrome://extensions, og genindlæs derefter projektfanen. Teknisk fejl: " + (error?.message || "Intet svar fra siden."));
       return;
     }
     const tracks = response.tracks || [];
     if (!tracks.length) {
-      status("Jeg fandt ingen lydfiler endnu. Afspil eventuelt et track, og scan igen.");
+      status("Forbindelsen virker, men ingen direkte lydlinks blev fundet. Prøv at afspille et track og åbn udvidelsen igen.");
       return;
     }
-    status(`Fandt ${tracks.length} mulig(e) lydfil(er).`);
+    status(`Forbindelsen virker. Fandt ${tracks.length} mulig(e) lydfil(er).`);
     tracks.forEach((track,index) => {
       const row=document.createElement("div"); row.className="track";
       const name=document.createElement("div"); name.className="track-name"; name.textContent=track.name || `Track ${index+1}`;
