@@ -31,7 +31,7 @@ chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
         throw new Error("Untitled returnerede ikke en gyldig downloadadresse.");
       }
       downloadUrl=signed.href;
-      filename += ".mp3";
+      if (!/\\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(filename)) filename += ".mp3";
     } else {
       const ext=source.pathname.match(/\.(mp3|wav|m4a|aac|ogg|flac)$/i)?.[0] || ".mp3";
       filename += ext;
