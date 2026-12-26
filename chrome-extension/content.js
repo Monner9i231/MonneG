@@ -60,7 +60,7 @@
         projectName: clean(entry.project.title) || clean(entry.project.name),
         tracks: entry.tracks.map((t, i) => ({
           title: clean(t?.title) || clean(t?.name) || "Track " + (i + 1),
-          originalFileName: clean(t?.original_filename) || clean(t?.original_file_name) || clean(t?.file_name) || clean(t?.filename)
+          originalFileName: clean(t?.original_filename) || clean(t?.original_file_name) || clean(t?.file_name) || clean(t?.filename),\n          audioPath: clean(t?.audio_fallback_url) || clean(t?.audio_url) || clean(t?.file_url)
         })),
         diagnostics
       };
