@@ -1,16 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Untitled Downloader",
-  "version": "0.1.0",
-  "description": "Find and download audio tracks from an Untitled.stream project you can access.",
+  "version": "0.3.0",
+  "description": "Vis og kopiér tracktitler fra det åbne projekt.",
   "permissions": [
-    "activeTab",
-    "downloads"
+    "activeTab"
   ],
   "host_permissions": [
-    "https://untitled.stream/*",
-    "https://*.supabase.co/*",
-    "https://sb.untitled.stream/*"
+    "https://untitled.stream/*"
   ],
   "action": {
     "default_title": "Untitled Downloader",
@@ -26,8 +23,5 @@
       ],
       "run_at": "document_idle"
     }
-  ],
-  "background": {
-    "service_worker": "background.js"
-  }
+  ]
 }
