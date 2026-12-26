@@ -77,7 +77,7 @@ document.getElementById("localZip").addEventListener("click", async () => {
       const audioRes=await fetch(signed.url,{credentials:"include"});
       if(!audioRes.ok) throw new Error("Kunne ikke hente "+t.title+" (HTTP "+audioRes.status+")");
       const blob=await audioRes.blob();
-      files.push({file:blob,name:(t.originalFileName||t.title)+".mp3"});
+      files.push({file:blob,name:/\\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(t.originalFileName||t.title)?(t.originalFileName||t.title):(t.originalFileName||t.title)+".mp3"});
     }
     status("Pakker ZIP…");
     const zip=await buildZip(files);
