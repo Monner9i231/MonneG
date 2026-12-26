@@ -1,13 +1,17 @@
-# Untitled Downloader – Chrome extension (early test)
+# Untitled track list – Chrome extension v0.3.0
+
+This experimental branch displays the track list of the open Untitled project, its titles and original filenames when included in page metadata. It copies a text list to the clipboard. No Cloudflare server is needed. It reports counts and parser status, not session credentials or private audio addresses.
 
 ## Install on Windows 11
-1. Download this repository as a ZIP and extract it.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select the `chrome-extension` folder.
-5. Open an Untitled.stream project, reload the page, then click the extension icon.
 
-## Current prototype
-This first test version only detects audio URLs already exposed to the page (audio/video elements, links, and loaded network resources) and offers individual downloads. It does not bypass login, access controls, or DRM. ZIP packaging and verified MP3 conversion are not implemented yet; those depend on confirming the audio URLs and formats used by the site.
+1. Download this branch as a ZIP and extract it to a new folder.
+2. Open chrome://extensions and enable Developer mode.
+3. Choose Load unpacked and select this branch's chrome-extension folder.
+4. Open an Untitled project, reload the project page with Ctrl+R, and open the extension.
+5. Confirm the popup says Version 0.3.0. Use Scan igen to rescan.
 
-Only use it for projects and audio you own or are authorized to download.
+## Scope and testing
+
+The previous implementation is preserved on main. This branch does not request or download private playback URLs. Use the site's own download/export controls for files you are authorized to save.
+
+Verified before committing with synthetic fixtures: 117 entries, escaped titles with braces, original filenames, metadata supplied in JSON scripts, empty and malformed project data, no media URLs returned, popup syntax, manifest version. Live Untitled project data and browser installation are not yet verified.
