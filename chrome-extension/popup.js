@@ -37,7 +37,10 @@ async function scan() {
       if (track.originalFileName && track.originalFileName !== track.title) {
         const original = document.createElement("div"); original.className = "small"; original.textContent = track.originalFileName; name.append(original);
       }
-      row.append(num, name); tracksEl.append(row);
+      const dl = document.createElement("button"); dl.textContent = "MP3";
+      dl.disabled = !track.audioPath;
+      dl.addEventListener("click", () => chrome.runtime.sendMessage({type:"UNTITLED_DOWNLOAD",url:track.audioPath,name:track.originalFileName || track.title}, result => status(result?.ok ? "Download startet" : (result?.error || "Downloadfejl"))));
+      row.append(num, name, dl); tracksEl.append(row);
     }
     copy.disabled = !currentTracks.length;
   } catch {
@@ -53,4 +56,34 @@ copy.addEventListener("click", async () => {
 });
 refresh.addEventListener("click", scan);
 scan();
-document.getElementById("localZip").addEventListener("click",()=>chrome.tabs.create({url:chrome.runtime.getURL("zip.html")}));
+document.getElementById("localZip").textContent = "Download alle som ZIP";
+document.getElementById("localZip").addEventListener("click", async () => {
+  const button = document.getElementById("localZip");
+  if (!currentTracks.length) return;
+  button.disabled = true;
+  try {
+    const files = [];
+    for (let i=0;i<currentTracks.length;i++) {
+      const t=currentTracks[i]; status("Henter lyd " + (i+1) + " / " + currentTracks.length);
+      const source=new URL(t.audioPath);
+      const marker="/private-transcoded-audio/";
+      const at=source.pathname.indexOf(marker);
+      if (at<0) throw new Error("Mangler lydsti for "+t.title);
+      const object=decodeURIComponent(source.pathname.slice(at+marker.length));
+      const endpoint="https://untitled.stream/api/storage/buckets/private-transcoded-audio/objects/"+encodeURIComponent(object)+"/signedUrl";
+      const signedRes=await fetch(endpoint,{method:"POST",credentials:"include",headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify({durationInSeconds:10800})});
+      if(!signedRes.ok) throw new Error("Kunne ikke oprette link til "+t.title+" (HTTP "+signedRes.status+")");
+      const signed=await signedRes.json();
+      const audioRes=await fetch(signed.url,{credentials:"include"});
+      if(!audioRes.ok) throw new Error("Kunne ikke hente "+t.title+" (HTTP "+audioRes.status+")");
+      const blob=await audioRes.blob();
+      files.push({file:blob,name:(t.originalFileName||t.title)+".mp3"});
+    }
+    status("Pakker ZIP…");
+    const zip=await buildZip(files);
+    const url=URL.createObjectURL(zip); const a=document.createElement("a");
+    a.href=url; a.download="Untitled-project.zip"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status("ZIP download startet.");
+  } catch(e) { status(e.message||"ZIP-fejl"); }
+  finally { button.disabled=false; }
+});
