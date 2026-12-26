@@ -1,13 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Untitled Downloader",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Vis og kopiér tracktitler, og pak lokale lydfiler i ZIP.",
   "permissions": [
-    "activeTab"
+    "activeTab",
+    "downloads"
   ],
   "host_permissions": [
-    "https://untitled.stream/*"
+    "https://untitled.stream/*",
+    "https://*.untitled.stream/*",
+    "https://*.supabase.co/*"
   ],
   "action": {
     "default_title": "Untitled Downloader",
@@ -23,5 +26,8 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
